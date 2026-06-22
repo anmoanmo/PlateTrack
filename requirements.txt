@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+ultralytics>=8.3.0
+opencv-python>=4.8.0
+numpy>=1.23
+imageio-ffmpeg>=0.5.1
+tensorflow>=2.12
+torch>=2.0.0
+PyYAML>=6.0

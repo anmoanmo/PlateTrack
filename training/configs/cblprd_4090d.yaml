@@ -1,0 +1,14 @@
+train_manifest: datasets/cblprd_manifests/train.jsonl
+val_manifest: datasets/cblprd_manifests/val.jsonl
+vocab_path: datasets/cblprd_manifests/char_vocab.json
+output_dir: training/outputs/cblprd_4090d
+image_size: [48, 128]
+epochs: 80
+batch_size: 768
+lr: 0.001
+weight_decay: 0.0001
+hidden_size: 192
+workers: 8
+device: cuda:0
+resume: ""
+max_val_batches: 0

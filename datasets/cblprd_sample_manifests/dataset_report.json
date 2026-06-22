@@ -1,0 +1,26 @@
+{
+  "sample": true,
+  "source": "CBLPRD-330k_v1 local extract",
+  "zip_path": "datasets/cblprd_sample.zip",
+  "train_rows": 12,
+  "val_rows": 4,
+  "image_paths": [
+    "CBLPRD-330k/000272981.jpg",
+    "CBLPRD-330k/000204288.jpg",
+    "CBLPRD-330k/000390092.jpg",
+    "CBLPRD-330k/000461632.jpg",
+    "CBLPRD-330k/000278419.jpg",
+    "CBLPRD-330k/000237330.jpg",
+    "CBLPRD-330k/000348759.jpg",
+    "CBLPRD-330k/000436719.jpg",
+    "CBLPRD-330k/000434217.jpg",
+    "CBLPRD-330k/000039622.jpg",
+    "CBLPRD-330k/000192114.jpg",
+    "CBLPRD-330k/000033247.jpg",
+    "CBLPRD-330k/000208356.jpg",
+    "CBLPRD-330k/000275202.jpg",
+    "CBLPRD-330k/000013734.jpg",
+    "CBLPRD-330k/000351364.jpg"
+  ],
+  "purpose": "small smoke-test subset for repository reproduction; not a training-quality dataset"
+}

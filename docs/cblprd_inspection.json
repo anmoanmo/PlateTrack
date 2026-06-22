@@ -1,0 +1,100 @@
+{
+  "zip_path": "CBLPRD-330k_v1.zip",
+  "entry_count": 342114,
+  "image_count": 342110,
+  "annotation_count": 342110,
+  "split_counts": {
+    "train": 325005,
+    "val": 17105
+  },
+  "train_val_overlap": 0,
+  "type_counts": {
+    "单层黄牌": 52630,
+    "普通蓝牌": 78960,
+    "黑色车牌": 26315,
+    "双层黄牌": 26315,
+    "新能源小型车": 78945,
+    "新能源大型车": 52630,
+    "拖拉机绿牌": 26315
+  },
+  "length_counts": {
+    "7": 184220,
+    "8": 157890
+  },
+  "characters": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ临云京使冀吉学宁川挂新晋桂沪津浙渝港湘澳琼甘皖粤苏蒙藏豫贵赣辽鄂闽陕青领鲁黑",
+  "image_size_counts": {
+    "128x48": 64
+  },
+  "examples": [
+    {
+      "image_path": "CBLPRD-330k/000208356.jpg",
+      "plate_text": "云F5MTG学",
+      "plate_type": "单层黄牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000275202.jpg",
+      "plate_text": "湘QSM5FJ",
+      "plate_type": "普通蓝牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000013734.jpg",
+      "plate_text": "晋PND9HJ",
+      "plate_type": "黑色车牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000351364.jpg",
+      "plate_text": "鄂OTBU7Z",
+      "plate_type": "单层黄牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000223461.jpg",
+      "plate_text": "闽FB6RMK",
+      "plate_type": "单层黄牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000403487.jpg",
+      "plate_text": "甘N66LK挂",
+      "plate_type": "双层黄牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000186261.jpg",
+      "plate_text": "蒙CSR73挂",
+      "plate_type": "双层黄牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000345606.jpg",
+      "plate_text": "云F8BTF9",
+      "plate_type": "普通蓝牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000471563.jpg",
+      "plate_text": "辽QFU9887",
+      "plate_type": "新能源小型车"
+    },
+    {
+      "image_path": "CBLPRD-330k/000194552.jpg",
+      "plate_text": "藏E71415F",
+      "plate_type": "新能源大型车"
+    },
+    {
+      "image_path": "CBLPRD-330k/000156431.jpg",
+      "plate_text": "黑BYNJBR",
+      "plate_type": "普通蓝牌"
+    },
+    {
+      "image_path": "CBLPRD-330k/000258500.jpg",
+      "plate_text": "豫X07199F",
+      "plate_type": "新能源大型车"
+    }
+  ],
+  "recommended_uses": [
+    "recognition",
+    "ocr",
+    "plate_type_classification"
+  ],
+  "notes": [
+    "标注只包含图片路径、车牌文本和车牌类型。",
+    "数据集中没有场景级检测框或四角点。",
+    "该数据适合直接作为车牌裁剪图识别/OCR 数据，不应用于宣称场景检测指标。"
+  ]
+}

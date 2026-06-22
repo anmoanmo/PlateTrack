@@ -1,0 +1,24 @@
+services:
+  platetrack:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${PLATETRACK_NODE_IMAGE:-node:22-bookworm-slim}
+        PYTHON_IMAGE: ${PLATETRACK_PYTHON_IMAGE:-python:3.11-slim}
+    ports:
+      - "8000:8000"
+    environment:
+      PLATETRACK_ROOT: /app
+      PLATETRACK_STORAGE: /data/storage
+      PLATETRACK_DETECTOR_WEIGHTS: /app/models/detector/plate_detector.pt
+      PLATETRACK_RECOGNIZER_WEIGHTS: /app/models/recognizer/current.pt
+      PLATETRACK_DEVICE: cpu
+      PLATETRACK_DETECTOR_CONFIDENCE: "0.25"
+      PLATETRACK_OCR_AVG_CONFIDENCE: "0.50"
+      PLATETRACK_OCR_MIN_CONFIDENCE: "0.20"
+    volumes:
+      - platetrack-storage:/data/storage
+    restart: unless-stopped
+
+volumes:
+  platetrack-storage:

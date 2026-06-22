@@ -1,0 +1,14 @@
+train_manifest: datasets/cblprd_sample_manifests/train.jsonl
+val_manifest: datasets/cblprd_sample_manifests/val.jsonl
+vocab_path: datasets/cblprd_sample_manifests/char_vocab.json
+output_dir: training/outputs/cblprd_sample
+image_size: [48, 128]
+epochs: 1
+batch_size: 2
+lr: 0.001
+weight_decay: 0.0001
+hidden_size: 64
+workers: 0
+device: cpu
+resume: ""
+max_val_batches: 1

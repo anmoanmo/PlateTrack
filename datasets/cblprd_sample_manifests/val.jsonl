@@ -1,0 +1,4 @@
+{"zip_path": "datasets/cblprd_sample.zip", "image_path": "CBLPRD-330k/000208356.jpg", "plate_text": "云F5MTG学", "plate_type": "单层黄牌", "plate_length": 7}
+{"zip_path": "datasets/cblprd_sample.zip", "image_path": "CBLPRD-330k/000275202.jpg", "plate_text": "湘QSM5FJ", "plate_type": "普通蓝牌", "plate_length": 7}
+{"zip_path": "datasets/cblprd_sample.zip", "image_path": "CBLPRD-330k/000013734.jpg", "plate_text": "晋PND9HJ", "plate_type": "黑色车牌", "plate_length": 7}
+{"zip_path": "datasets/cblprd_sample.zip", "image_path": "CBLPRD-330k/000351364.jpg", "plate_text": "鄂OTBU7Z", "plate_type": "单层黄牌", "plate_length": 7}
