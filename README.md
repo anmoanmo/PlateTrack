@@ -13,6 +13,26 @@ PlateTrack 是一个 Web 车牌识别、过车检索与历史回放系统。项�
 
 默认 Docker 复现使用 CPU 推理，历史数据写入 Docker volume。Docker Desktop 和 OrbStack 都可以运行下面的命令。
 
+推荐使用一键脚本启动。脚本默认叠加 `docker-compose.mirror.yml`，适合 Docker Hub 访问不稳定的网络环境：
+
+```bash
+./scripts/docker_up.sh
+```
+
+后台启动：
+
+```bash
+./scripts/docker_up.sh -d
+```
+
+如果确认本机可以直接访问 Docker Hub，也可以关闭镜像源覆盖：
+
+```bash
+PLATETRACK_USE_MIRROR=0 ./scripts/docker_up.sh
+```
+
+也可以直接使用 Docker Compose：
+
 ```bash
 docker compose up --build
 ```

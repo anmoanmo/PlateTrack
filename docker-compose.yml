@@ -14,10 +14,17 @@ services:
       PLATETRACK_RECOGNIZER_WEIGHTS: /app/models/recognizer/current.pt
       PLATETRACK_DEVICE: cpu
       PLATETRACK_DETECTOR_CONFIDENCE: "0.25"
+      PLATETRACK_IMAGE_DETECTOR_CONFIDENCE: "0.03"
       PLATETRACK_OCR_AVG_CONFIDENCE: "0.50"
       PLATETRACK_OCR_MIN_CONFIDENCE: "0.20"
     volumes:
       - platetrack-storage:/data/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
 
 volumes:

@@ -19,7 +19,7 @@ from ai_engine.legacy_recognizer import LegacyKerasPlateRecognizer, RecognitionR
 from ai_engine.plate_align import PLATE_TARGET_HEIGHT, PLATE_TARGET_WIDTH, build_plate_candidates, is_plate_like_image
 from ai_engine.records import filter_searchable_vehicle_records, is_valid_plate_text, merge_vehicle_records
 from ai_engine.torch_recognizer import TorchCrnnPlateRecognizer
-from ai_engine.tracking import Box, SimpleTracker
+from ai_engine.tracking import Box, SimpleTracker, iou
 
 
 class PlateTrackEngine:
@@ -57,16 +57,31 @@ class PlateTrackEngine:
     def recognize_image(self, image_path: str | Path, task_id: str | None = None) -> dict[str, Any]:
         start = time.perf_counter()
         image = read_image(image_path)
-        observations = self._recognize_frame(image, frame_index=0, timestamp=0.0, task_id=task_id, tracker=None)
+        observations = self._recognize_frame(
+            image,
+            frame_index=0,
+            timestamp=0.0,
+            task_id=task_id,
+            tracker=None,
+            detector_confidence=self.settings.image_detector_confidence,
+        )
+        annotated_image_path = self._write_preview(
+            self._draw_annotated_frame(image, observations, observations, timestamp=0.0),
+            task_id,
+            0,
+            variant="annotated",
+        )
         tracks = self._tracks_from_observations(observations, task_kind="image")
         return {
             "kind": "image",
             "source_path": str(image_path),
             "tracks": tracks,
             "observations": [asdict(item) for item in observations],
+            "annotated_image_path": annotated_image_path,
             "summary": {
                 "track_count": len(tracks),
                 "observation_count": len(observations),
+                "annotated_image_path": annotated_image_path,
                 "recognizer": self.recognizer_name,
                 "legacy_recognizer": self.recognizer_name == "legacy_keras_7char",
                 "elapsed_seconds": round(time.perf_counter() - start, 3),
@@ -171,8 +186,9 @@ class PlateTrackEngine:
         timestamp: float,
         task_id: str | None,
         tracker: SimpleTracker | None,
+        detector_confidence: float | None = None,
     ) -> list[PlateObservation]:
-        detections = self._detect_or_whole_plate(image)
+        detections = self._detect_or_whole_plate(image, conf=detector_confidence)
         tracked = None
         if tracker is not None:
             tracked = tracker.update([detection.box for detection in detections], frame_index=frame_index)
@@ -212,11 +228,13 @@ class PlateTrackEngine:
             )
         return observations
 
-    def _detect_or_whole_plate(self, image: np.ndarray) -> list[PlateDetection]:
+    def _detect_or_whole_plate(self, image: np.ndarray, conf: float | None = None) -> list[PlateDetection]:
         if is_plate_like_image(image):
             height, width = image.shape[:2]
             return [PlateDetection(Box(0, 0, float(width), float(height)), confidence=1.0, class_id=0)]
-        return self.detector.detect(image, conf=self.settings.detector_confidence)
+        return _dedupe_detections(
+            self.detector.detect(image, conf=self.settings.detector_confidence if conf is None else conf)
+        )
 
     def _is_searchable_prediction(self, prediction: RecognitionResult) -> bool:
         text = normalize_plate_text(prediction.raw_text)
@@ -405,6 +423,15 @@ def _track_id_from_snapshot(snapshot_path: str | None) -> int | None:
         return int(name.split("_")[1])
     except (IndexError, ValueError):
         return None
+
+
+def _dedupe_detections(detections: list[PlateDetection], iou_threshold: float = 0.55) -> list[PlateDetection]:
+    kept: list[PlateDetection] = []
+    for detection in sorted(detections, key=lambda item: item.confidence, reverse=True):
+        if any(iou(detection.box, existing.box) > iou_threshold for existing in kept):
+            continue
+        kept.append(detection)
+    return kept
 
 
 def _box_center(box: Box) -> tuple[float, float]:

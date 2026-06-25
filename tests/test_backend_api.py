@@ -80,8 +80,19 @@ class BackendApiTests(unittest.TestCase):
                 image_source = settings.upload_dir / image_task["id"] / "plate.jpg"
                 image_source.parent.mkdir(parents=True, exist_ok=True)
                 image_source.write_bytes(b"source-image")
+                image_annotated = settings.preview_dir / image_task["id"] / "annotated_frame_0.jpg"
+                image_annotated.parent.mkdir(parents=True, exist_ok=True)
+                image_annotated.write_bytes(b"annotated-image")
                 repo.update_source_path(image_task["id"], str(image_source))
-                repo.complete_task(image_task["id"], {"kind": "image", "source_path": str(image_source), "tracks": []})
+                repo.complete_task(
+                    image_task["id"],
+                    {
+                        "kind": "image",
+                        "source_path": str(image_source),
+                        "annotated_image_path": str(image_annotated),
+                        "tracks": [],
+                    },
+                )
 
                 client = TestClient(backend_main.app)
                 video_payload = client.get(f"/api/tasks/{video_task['id']}").json()
@@ -89,6 +100,10 @@ class BackendApiTests(unittest.TestCase):
 
                 self.assertEqual(video_payload["source_media_url"], f"/api/tasks/{video_task['id']}/source")
                 self.assertEqual(image_payload["source_media_url"], f"/api/tasks/{image_task['id']}/source")
+                self.assertEqual(
+                    image_payload["result"]["annotated_image_url"],
+                    f"/api/previews/{image_task['id']}/annotated_frame_0.jpg",
+                )
                 self.assertEqual(video_payload["result"]["annotated_video_url"], f"/api/videos/{video_task['id']}/annotated")
                 self.assertEqual(
                     video_payload["result"]["tracks"][0]["annotated_video_url"],
@@ -97,9 +112,11 @@ class BackendApiTests(unittest.TestCase):
                 self.assertEqual(len(video_payload["result"]["tracks"]), 1)
 
                 source_response = client.get(video_payload["source_media_url"])
+                image_annotated_response = client.get(image_payload["result"]["annotated_image_url"])
                 annotated_response = client.get(video_payload["result"]["annotated_video_url"])
 
                 self.assertEqual(source_response.status_code, 200)
+                self.assertEqual(image_annotated_response.status_code, 200)
                 self.assertEqual(annotated_response.status_code, 200)
                 self.assertEqual(annotated_response.headers["content-type"], "video/mp4")
             finally:

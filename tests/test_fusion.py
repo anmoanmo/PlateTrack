@@ -1,7 +1,8 @@
 import unittest
 
 from ai_engine.fusion import PlateObservation, fuse_plate_observations
-from ai_engine.pipeline import PlateTrackEngine
+from ai_engine.detector import PlateDetection
+from ai_engine.pipeline import PlateTrackEngine, _dedupe_detections
 from ai_engine.tracking import Box, SimpleTracker
 
 
@@ -49,6 +50,19 @@ class FusionTests(unittest.TestCase):
 
 
 class TrackingTests(unittest.TestCase):
+    def test_dedupe_detections_keeps_separate_plate_boxes(self):
+        detections = [
+            PlateDetection(Box(10, 10, 110, 50), confidence=0.90, class_id=0),
+            PlateDetection(Box(14, 12, 108, 52), confidence=0.30, class_id=0),
+            PlateDetection(Box(300, 20, 420, 70), confidence=0.04, class_id=0),
+        ]
+
+        kept = _dedupe_detections(detections)
+
+        self.assertEqual(len(kept), 2)
+        self.assertEqual(kept[0].box, detections[0].box)
+        self.assertEqual(kept[1].box, detections[2].box)
+
     def test_assigns_same_track_to_overlapping_boxes_across_frames(self):
         tracker = SimpleTracker(iou_threshold=0.3, max_missed=1)
 

@@ -24,6 +24,7 @@ class EngineSettings:
     mpl_config_dir: Path = PROJECT_ROOT / "storage" / "cache" / "matplotlib"
     device: str = ""
     detector_confidence: float = 0.25
+    image_detector_confidence: float = 0.03
     ocr_avg_confidence: float = 0.50
     ocr_min_confidence: float = 0.20
 
@@ -51,6 +52,7 @@ class EngineSettings:
             mpl_config_dir=storage / "cache" / "matplotlib",
             device=os.getenv("PLATETRACK_DEVICE", ""),
             detector_confidence=float(os.getenv("PLATETRACK_DETECTOR_CONFIDENCE", "0.25")),
+            image_detector_confidence=float(os.getenv("PLATETRACK_IMAGE_DETECTOR_CONFIDENCE", "0.03")),
             ocr_avg_confidence=float(os.getenv("PLATETRACK_OCR_AVG_CONFIDENCE", "0.50")),
             ocr_min_confidence=float(os.getenv("PLATETRACK_OCR_MIN_CONFIDENCE", "0.20")),
         )

@@ -32,6 +32,8 @@ training/runs/
 training/outputs/
 cblprd_4090d_artifacts.tar.gz
 
+docs/
+
 storage/*
 !storage/.gitkeep
 !storage/uploads/

@@ -37,6 +37,8 @@ export interface TaskResult {
     tracks?: TrackResult[]
     summary?: Record<string, unknown>
     warnings?: string[]
+    annotated_image_path?: string
+    annotated_image_url?: string
     annotated_video_path?: string
     annotated_video_url?: string
   }

@@ -57,6 +57,24 @@
             </button>
           </form>
         </div>
+        <section v-if="imageSourceMediaPath || imageAnnotatedMediaPath" class="live-panel">
+          <div class="section-heading">
+            <h3>图片识别对比</h3>
+            <span>{{ latestTracks.length }} 条</span>
+          </div>
+          <div class="live-media-grid">
+            <div class="media-tile">
+              <div class="media-label">原始图片</div>
+              <img v-if="imageSourceMediaPath" :src="mediaUrl(imageSourceMediaPath)" alt="图片识别原图" />
+              <div v-else class="empty-state">等待原图</div>
+            </div>
+            <div class="media-tile">
+              <div class="media-label">含框识别</div>
+              <img v-if="imageAnnotatedMediaPath" :src="mediaUrl(imageAnnotatedMediaPath)" alt="图片含框识别结果" />
+              <div v-else class="empty-state">等待含框结果</div>
+            </div>
+          </div>
+        </section>
         <section v-if="activeVideoTaskId || rawPreviewPath || annotatedPreviewPath || annotatedVideoPath" class="live-panel">
           <div class="section-heading">
             <h3>实时追踪预览</h3>
@@ -133,7 +151,10 @@
                 <X :size="18" />
               </button>
             </div>
-            <div v-if="historyDetailTask.source_media_url || historyDetailTask.result.annotated_video_url" class="history-media-grid">
+            <div
+              v-if="historyDetailTask.source_media_url || historyDetailTask.result.annotated_image_url || historyDetailTask.result.annotated_video_url"
+              class="history-media-grid"
+            >
               <div v-if="historyDetailTask.source_media_url" class="history-media-item">
                 <div class="panel-title">
                   <component :is="historyDetailTask.kind === 'image' ? ImageUp : FileVideo" :size="18" />
@@ -145,6 +166,13 @@
                   alt="历史图片"
                 />
                 <video v-else :src="mediaUrl(historyDetailTask.source_media_url)" controls />
+              </div>
+              <div v-if="historyDetailTask.kind === 'image' && historyDetailTask.result.annotated_image_url" class="history-media-item">
+                <div class="panel-title">
+                  <ScanSearch :size="18" />
+                  <h3>含框识别图</h3>
+                </div>
+                <img :src="mediaUrl(historyDetailTask.result.annotated_image_url)" alt="历史图片含框识别" />
               </div>
               <div v-if="historyDetailTask.result.annotated_video_url" class="history-media-item">
                 <div class="panel-title">
@@ -215,6 +243,8 @@ const imageFile = ref<File | null>(null)
 const videoFile = ref<File | null>(null)
 const sampleFps = ref(2)
 const maxFrames = ref(240)
+const imageSourceMediaPath = ref('')
+const imageAnnotatedMediaPath = ref('')
 const activeVideoTaskId = ref('')
 const liveSourceMediaPath = ref('')
 const rawPreviewPath = ref('')
@@ -258,9 +288,20 @@ async function runWithState(action: () => Promise<void>) {
 
 async function submitImage() {
   if (!imageFile.value) return
+  closeVideoEvents()
+  activeVideoTaskId.value = ''
+  liveSourceMediaPath.value = ''
+  rawPreviewPath.value = ''
+  annotatedPreviewPath.value = ''
+  annotatedVideoPath.value = ''
+  jobProgress.value = 0
+  liveStatus.value = '等待视频任务'
   await runWithState(async () => {
     const task = await uploadImage(imageFile.value as File)
+    imageSourceMediaPath.value = task.source_media_url ?? ''
+    imageAnnotatedMediaPath.value = task.result.annotated_image_url ?? ''
     latestTracks.value = task.result.tracks ?? []
+    selectedTask.value = task
     await refreshAll()
   })
 }
@@ -271,6 +312,8 @@ async function submitVideo() {
   loading.value = true
   error.value = ''
   latestTracks.value = []
+  imageSourceMediaPath.value = ''
+  imageAnnotatedMediaPath.value = ''
   liveSourceMediaPath.value = ''
   rawPreviewPath.value = ''
   annotatedPreviewPath.value = ''

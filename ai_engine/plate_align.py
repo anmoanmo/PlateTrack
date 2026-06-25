@@ -10,11 +10,20 @@ PLATE_TARGET_WIDTH = 240
 PLATE_TARGET_HEIGHT = 80
 
 
-def is_plate_like_image(image: np.ndarray, min_aspect: float = 2.0, max_aspect: float = 6.0, min_side: int = 24) -> bool:
+def is_plate_like_image(
+    image: np.ndarray,
+    min_aspect: float = 2.0,
+    max_aspect: float = 6.0,
+    min_side: int = 24,
+    max_height: int = 512,
+    max_width: int = 1600,
+) -> bool:
     if image is None or image.size == 0:
         return False
     height, width = image.shape[:2]
     if height < min_side or width < min_side:
+        return False
+    if height > max_height or width > max_width:
         return False
     aspect = width / max(height, 1)
     return min_aspect <= aspect <= max_aspect

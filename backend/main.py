@@ -251,6 +251,10 @@ def _decorate_result(result: dict[str, Any], task: dict[str, Any] | None = None)
         result["annotated_video_url"] = f"/api/videos/{quote(path.parent.name)}/annotated"
     elif annotated_video_url:
         result["annotated_video_url"] = annotated_video_url
+    annotated_image_path = result.get("annotated_image_path") or result.get("summary", {}).get("annotated_image_path")
+    if annotated_image_path:
+        path = Path(annotated_image_path)
+        result["annotated_image_url"] = f"/api/previews/{quote(path.parent.name)}/{quote(path.name)}"
     if "summary" in result and isinstance(result["summary"], dict):
         result["summary"] = dict(result["summary"])
         result["summary"]["track_count"] = len(result["tracks"])
